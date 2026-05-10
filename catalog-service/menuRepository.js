@@ -33,6 +33,8 @@ async function updateMenu(id, menu) {
      WHERE id = ?`,
     [menu.name, menu.price, menu.stock, menu.is_available, id]
   );
+
+  return result;
 }
 
 async function deleteMenu(id) {
