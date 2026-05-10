@@ -2,14 +2,14 @@
   "name": "sistem-kantin-kampus",
   "version": "1.0.0",
   "description": "Backend sederhana kantin kampus dengan Express, MySQL, JWT, API Gateway, dan RabbitMQ.",
-  "main": "gateway.js",
+  "main": "api-gateway/index.js",
   "scripts": {
-    "gateway": "node gateway.js",
+    "gateway": "node api-gateway/index.js",
     "auth": "node auth-service/index.js",
     "catalog": "node catalog-service/index.js",
     "order": "node order-service/index.js",
     "notification": "node notification-service/notif.js",
-    "check": "node --check gateway.js && node --check auth-service/index.js && node --check catalog-service/index.js && node --check order-service/index.js && node --check notification-service/notif.js"
+    "check": "node --check api-gateway/index.js && node --check auth-service/index.js && node --check catalog-service/index.js && node --check order-service/index.js && node --check notification-service/notif.js"
   },
   "dependencies": {
     "amqplib": "^1.0.3",

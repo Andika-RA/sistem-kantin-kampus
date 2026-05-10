@@ -172,7 +172,7 @@ pm2 start auth-service/index.js --name kantin-auth
 pm2 start catalog-service/index.js --name kantin-catalog
 pm2 start order-service/index.js --name kantin-order
 pm2 start notification-service/notif.js --name kantin-notif
-pm2 start gateway.js --name kantin-gateway
+pm2 start api-gateway/index.js --name kantin-gateway
 ```
 
 Cek proses:
