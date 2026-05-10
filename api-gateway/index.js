@@ -2,68 +2,52 @@ require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const { createProxyMiddleware } = require('http-proxy-middleware');
-const logger = require('./middleware/logger');
-const rateLimiter = require('./middleware/rateLimiter');
 
 const app = express();
-const port = process.env.GATEWAY_PORT || 3000;
-const authServiceUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:3001';
-const catalogServiceUrl = process.env.CATALOG_SERVICE_URL || 'http://localhost:3002';
-const orderServiceUrl = process.env.ORDER_SERVICE_URL || 'http://localhost:3003';
-const notificationServiceUrl = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:3004';
+const port = process.env.GATEWAY_PORT || 3026;
 
-app.use(logger);
-app.use(rateLimiter);
+const authUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:3027';
+const menuUrl = process.env.CATALOG_SERVICE_URL || 'http://localhost:3028';
+const orderUrl = process.env.ORDER_SERVICE_URL || 'http://localhost:3029';
+
+app.use((req, res, next) => {
+  console.log('request masuk:', req.method, req.originalUrl);
+  next();
+});
 
 app.get('/', (req, res) => {
   res.json({
-    success: true,
-    message: 'API Gateway Sistem Kantin Kampus berjalan'
+    message: 'Gateway kantin kampus aktif',
+    service: 'api-gateway'
   });
 });
 
 app.get('/health', (req, res) => {
-  res.json({
-    success: true,
-    message: 'API Gateway sehat',
-    status: 'ok'
-  });
+  res.json({ message: 'gateway aman' });
 });
 
-function createServiceProxy(target, serviceName, pathPrefix) {
-  return createProxyMiddleware({
-    target,
-    changeOrigin: true,
-    pathRewrite: {
-      [pathPrefix]: ''
-    },
-    on: {
-      error: (error, req, res) => {
-        console.error(`${serviceName} error:`, error.message);
+app.use('/auth', createProxyMiddleware({
+  target: authUrl,
+  changeOrigin: true,
+  pathRewrite: { '^/auth': '' }
+}));
 
-        if (!res.headersSent) {
-          res.status(500).json({
-            success: false,
-            message: `${serviceName} sedang tidak bisa diakses`
-          });
-        }
-      }
-    }
-  });
-}
+app.use('/menus', createProxyMiddleware({
+  target: menuUrl,
+  changeOrigin: true,
+  pathRewrite: { '^/menus': '' }
+}));
 
-app.use('/auth', createServiceProxy(authServiceUrl, 'Auth Service', '^/auth'));
-app.use('/menus', createServiceProxy(catalogServiceUrl, 'Catalog Service', '^/menus'));
-app.use('/orders', createServiceProxy(orderServiceUrl, 'Order Service', '^/orders'));
-app.use('/notifications', createServiceProxy(notificationServiceUrl, 'Notification Service', '^/notifications'));
+app.use('/orders', createProxyMiddleware({
+  target: orderUrl,
+  changeOrigin: true,
+  pathRewrite: { '^/orders': '' }
+}));
 
 app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route tidak ditemukan'
-  });
+  res.status(404).json({ message: 'Alamat API tidak ada' });
 });
 
 app.listen(port, () => {
-  console.log(`API Gateway berjalan di port ${port}`);
+  console.log('Gateway kantin jalan di port', port);
 });
