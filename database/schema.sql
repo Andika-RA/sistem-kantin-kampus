@@ -33,18 +33,6 @@ CREATE TABLE IF NOT EXISTS orders (
   CONSTRAINT fk_orders_menu FOREIGN KEY (menu_id) REFERENCES menus(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS notifications (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  order_id INT NULL,
-  user_id INT NULL,
-  message VARCHAR(255) NOT NULL,
-  status ENUM('success', 'failed') NOT NULL DEFAULT 'success',
-  raw_event TEXT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_notifications_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL,
-  CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-);
-
 INSERT INTO menus (name, price, stock)
 SELECT 'Nasi Goreng Kampus', 15000, 20
 WHERE NOT EXISTS (SELECT 1 FROM menus WHERE name = 'Nasi Goreng Kampus');

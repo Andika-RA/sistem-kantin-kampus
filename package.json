@@ -8,8 +8,8 @@
     "auth": "node auth-service/index.js",
     "catalog": "node catalog-service/index.js",
     "order": "node order-service/index.js",
-    "notification": "node notification-service/index.js",
-    "check": "node --check gateway.js && node --check auth-service/index.js && node --check catalog-service/index.js && node --check order-service/index.js && node --check notification-service/index.js"
+    "notification": "node notification-service/notif.js",
+    "check": "node --check gateway.js && node --check auth-service/index.js && node --check catalog-service/index.js && node --check order-service/index.js && node --check notification-service/notif.js"
   },
   "dependencies": {
     "amqplib": "^1.0.3",
